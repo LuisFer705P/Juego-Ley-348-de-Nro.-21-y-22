@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Ley 348</title>
+<style>
+body{
+font-family:Arial, sans-serif;
+text-align:center;
+background:#f2f2f2;
+padding:20px;
+}
+
+h1{color:#b0005a}
+
+#panel{
+margin:10px;
+font-size:18px;
+}
+
+button{
+padding:10px 18px;
+margin:6px;
+font-size:16px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#b0005a;
+color:white;
+}
+
+button:hover{opacity:0.85}
+
+.hidden{display:none}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(4,100px);
+gap:10px;
+justify-content:center;
+margin-top:20px;
+}
+
+.card{
+width:100px;
+height:80px;
+background:#ccc;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.revealed{
+background:#fff;
+border:2px solid #b0005a;
+}
+
+.matched{
+background:#9cff9c;
+cursor:default;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎮 JUEGO LEY 348</h1>
+
+<div id="panel">
+Jugador: Estudiantes |
+⏱ Tiempo: <span id="time">0</span>s |
+⭐ Puntaje: <span id="score">0</span>
+</div>
+
+<div id="start">
+<p>Juego educativo sobre la Ley 348</p>
+<button onclick="startGame()">Iniciar Juego</button>
+</div>
+
+<!-- NIVEL 1 -->
+<div id="nivel1" class="hidden">
+<h2>Nivel 1 – Encuentra las palabras</h2>
+<p>Haz clic en todas las palabras relacionadas.</p>
+
+<button onclick="word(this)">Violencia</button>
+<button onclick="word(this)">Mujer</button>
+<button onclick="word(this)">Respeto</button>
+<button onclick="word(this)">Igualdad</button>
+
+<p id="msg1"></p>
+</div>
+
+<!-- NIVEL 2 -->
+<div id="nivel2" class="hidden">
+<h2>Nivel 2 – Juego de memoria</h2>
+<div class="grid" id="board"></div>
+<p id="msg2"></p>
+</div>
+
+<!-- NIVEL 3 -->
+<div id="nivel3" class="hidden">
+<h2>Nivel 3 – Pregunta final</h2>
+<p>¿En qué año se promulgó la Ley 348?</p>
+
+<button onclick="answer(false)">2009</button>
+<button onclick="answer(true)">2013</button>
+<button onclick="answer(false)">2016</button>
+
+<p id="msg3"></p>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="hidden">
+<h2>🎉 Juego Completado</h2>
+
+<p>⭐ Puntaje final: <span id="finalScore"></span></p>
+<p>⏱ Tiempo total: <span id="finalTime"></span> segundos</p>
+
+<br>
+<p>
+De:<br>
+Nro.21 Mamani Luis<br>
+Nro.22 Mamani Pablo<br>
+Curso: 6to "A"
+</p>
+</div>
+
+<script>
+
+let score=0
+let time=0
+let timer
+let words=0
+
+function startGame(){
+document.getElementById("start").classList.add("hidden")
+document.getElementById("nivel1").classList.remove("hidden")
+
+timer=setInterval(()=>{
+time++
+document.getElementById("time").innerText=time
+},1000)
+}
+
+function addScore(p){
+score+=p
+document.getElementById("score").innerText=score
+}
+
+function word(btn){
+btn.disabled=true
+addScore(10)
+words++
+
+if(words===4){
+document.getElementById("msg1").innerText="Nivel completado"
+setTimeout(startMemory,800)
+}
+}
+
+function startMemory(){
+
+document.getElementById("nivel1").classList.add("hidden")
+document.getElementById("nivel2").classList.remove("hidden")
+
+let values=[
+"Física","Física",
+"Psicológica","Psicológica",
+"Sexual","Sexual",
+"Económica","Económica"
+]
+
+values.sort(()=>Math.random()-0.5)
+
+let board=document.getElementById("board")
+board.innerHTML=""
+
+values.forEach(v=>{
+let card=document.createElement("div")
+card.className="card"
+card.dataset.value=v
+card.innerText="?"
+card.onclick=flip
+board.appendChild(card)
+})
+
+}
+
+let first=null
+let second=null
+let lock=false
+let pairs=0
+
+function flip(){
+
+if(lock || this.classList.contains("matched") || this===first) return
+
+this.innerText=this.dataset.value
+this.classList.add("revealed")
+
+if(!first){
+first=this
+return
+}
+
+second=this
+
+if(first.dataset.value===second.dataset.value){
+
+first.classList.add("matched")
+second.classList.add("matched")
+
+addScore(20)
+pairs++
+
+reset()
+
+if(pairs===4){
+document.getElementById("msg2").innerText="Memoria completada"
+setTimeout(startQuiz,800)
+}
+
+}else{
+
+lock=true
+
+setTimeout(()=>{
+first.innerText="?"
+second.innerText="?"
+first.classList.remove("revealed")
+second.classList.remove("revealed")
+reset()
+},800)
+
+}
+
+}
+
+function reset(){
+[first,second,lock]=[null,null,false]
+}
+
+function startQuiz(){
+
+document.getElementById("nivel2").classList.add("hidden")
+document.getElementById("nivel3").classList.remove("hidden")
+
+}
+
+function answer(correct){
+
+if(correct){
+addScore(50)
+finish()
+}else{
+document.getElementById("msg3").innerText="Respuesta incorrecta"
+}
+
+}
+
+function finish(){
+
+clearInterval(timer)
+
+document.getElementById("nivel3").classList.add("hidden")
+document.getElementById("final").classList.remove("hidden")
+
+document.getElementById("finalScore").innerText=score
+document.getElementById("finalTime").innerText=time
+
+}
+
+</script>
+
+</body>
+</html>
